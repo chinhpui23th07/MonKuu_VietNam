@@ -1,0 +1,31 @@
+# ============================================================
+# Monkuu Vietnam — runtime dependencies cho FastAPI app
+# Python >= 3.10
+# ============================================================
+
+# Web framework
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+
+# Config & validation
+pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# LLM client (Groq dùng OpenAI-compatible API)
+openai==1.57.4
+
+# PostgreSQL / PostGIS
+psycopg2-binary==2.9.10
+
+# GIS / geometry
+shapely==2.0.6
+
+# Toponym tree serialization
+dill==0.3.9
+
+# ============================================================
+# Tooling & ETL (dùng cho build_areadb / convert dữ liệu)
+# Cài kèm khi cần build lại tree từ Postgres
+# ============================================================
+geopandas==1.0.1
+pyarrow==18.1.0

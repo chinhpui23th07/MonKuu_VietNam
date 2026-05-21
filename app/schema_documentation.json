@@ -1,0 +1,208 @@
+{
+  "database": "vietnam_gis",
+  "description": "Cơ sở dữ liệu địa lý Việt Nam — ranh giới hành chính (GADM 4.1) và dữ liệu OSM đã tiền xử lý qua Spark",
+  "crs": "EPSG:4326 (WGS84)",
+  "tables": [
+    {
+      "name": "boundary1",
+      "description": "Ranh giới hành chính cấp 1 — 63 tỉnh/thành phố trực thuộc Trung ương Việt Nam (đã gộp Hoàng Sa vào Đà Nẵng và Trường Sa vào Khánh Hòa).",
+      "geometry_type": "MULTIPOLYGON",
+      "row_count": 63,
+      "source": "GADM 4.1 + Layer2 Spark Silver",
+      "aliases": ["tỉnh", "thành phố", "province", "city", "tỉnh thành"],
+      "columns": [
+        {"name": "GID_1", "type": "TEXT", "description": "Mã định danh duy nhất tỉnh theo GADM, ví dụ VNM.27_1"},
+        {"name": "GID_0", "type": "TEXT", "description": "Mã quốc gia, luôn là VNM"},
+        {"name": "COUNTRY", "type": "TEXT", "description": "Tên quốc gia, luôn là Vietnam"},
+        {"name": "NAME_1", "type": "TEXT", "description": "Tên tỉnh tiếng Việt có dấu — cột chính để lọc theo tên", "example": "Hà Nội", "aliases": ["tên tỉnh", "tên thành phố"]},
+        {"name": "VARNAME_1", "type": "TEXT", "description": "Tên không dấu, dùng khi user gõ ASCII", "example": "Ha Noi"},
+        {"name": "TYPE_1", "type": "TEXT", "description": "Loại đơn vị: 'Tỉnh' hoặc 'Thành phố'"},
+        {"name": "ENGTYPE_1", "type": "TEXT", "description": "Loại tiếng Anh: 'Province' hoặc 'City'"},
+        {"name": "HASC_1", "type": "TEXT", "description": "Mã HASC, ví dụ VN.HN"},
+        {"name": "geom", "type": "GEOMETRY(MULTIPOLYGON, 4326)", "description": "Đa giác ranh giới tỉnh"}
+      ]
+    },
+    {
+      "name": "boundary2",
+      "description": "Ranh giới hành chính cấp 2 — 712 quận/huyện/thị xã/thành phố thuộc tỉnh (bao gồm Huyện Hoàng Sa và Huyện Trường Sa).",
+      "geometry_type": "MULTIPOLYGON",
+      "row_count": 712,
+      "source": "GADM 4.1 + Layer2 Spark Silver",
+      "aliases": ["huyện", "quận", "thị xã", "district", "ward"],
+      "columns": [
+        {"name": "GID_2", "type": "TEXT", "description": "Mã định danh duy nhất huyện"},
+        {"name": "GID_1", "type": "TEXT", "description": "Mã tỉnh cha (FK tới boundary1.GID_1)"},
+        {"name": "NAME_1", "type": "TEXT", "description": "Tên tỉnh chứa huyện này", "example": "Hà Nội"},
+        {"name": "NAME_2", "type": "TEXT", "description": "Tên quận/huyện tiếng Việt có dấu — cột chính để lọc", "example": "Hoàn Kiếm", "aliases": ["tên huyện", "tên quận"]},
+        {"name": "VARNAME_2", "type": "TEXT", "description": "Tên huyện không dấu", "example": "Hoan Kiem"},
+        {"name": "TYPE_2", "type": "TEXT", "description": "Loại: 'Huyện', 'Quận', 'Thị xã', 'Thành phố'"},
+        {"name": "ENGTYPE_2", "type": "TEXT", "description": "Loại tiếng Anh: 'District', 'Urban District', 'Town', 'City'"},
+        {"name": "geom", "type": "GEOMETRY(MULTIPOLYGON, 4326)", "description": "Đa giác ranh giới huyện"}
+      ]
+    },
+    {
+      "name": "boundary3",
+      "description": "Ranh giới hành chính cấp 3 — 11,166 xã/phường/thị trấn (bao gồm 3 đơn vị thuộc Huyện Trường Sa).",
+      "geometry_type": "MULTIPOLYGON",
+      "row_count": 11166,
+      "source": "GADM 4.1 + Layer2 Spark Silver",
+      "aliases": ["xã", "phường", "thị trấn", "commune", "ward"],
+      "columns": [
+        {"name": "GID_3", "type": "TEXT", "description": "Mã định danh duy nhất xã/phường"},
+        {"name": "GID_2", "type": "TEXT", "description": "Mã huyện cha (FK tới boundary2.GID_2)"},
+        {"name": "NAME_1", "type": "TEXT", "description": "Tên tỉnh"},
+        {"name": "NAME_2", "type": "TEXT", "description": "Tên huyện chứa xã"},
+        {"name": "NAME_3", "type": "TEXT", "description": "Tên xã/phường/thị trấn có dấu — cột chính để lọc", "example": "Bến Nghé", "aliases": ["tên xã", "tên phường"]},
+        {"name": "VARNAME_3", "type": "TEXT", "description": "Tên xã không dấu", "example": "Ben Nghe"},
+        {"name": "TYPE_3", "type": "TEXT", "description": "Loại: 'Xã', 'Phường', 'Thị trấn'"},
+        {"name": "ENGTYPE_3", "type": "TEXT", "description": "Loại tiếng Anh: 'Ward', 'Townlet', 'Commune'"},
+        {"name": "geom", "type": "GEOMETRY(MULTIPOLYGON, 4326)", "description": "Đa giác ranh giới xã"}
+      ]
+    },
+    {
+      "name": "gas_stations",
+      "description": "Trạm xăng dầu trên toàn Việt Nam (VIEW từ osm_point). Dùng cho các câu hỏi về vị trí trạm xăng, đếm trạm xăng theo khu vực, hoặc bài toán chọn vị trí mở trạm xăng mới.",
+      "geometry_type": "POINT",
+      "source": "VIEW từ osm_point WHERE poi_type='amenity' AND poi_value='fuel'",
+      "aliases": ["trạm xăng", "cây xăng", "gas station", "fuel station", "petrol"],
+      "columns": [
+        {"name": "osm_id", "type": "BIGINT", "description": "ID OpenStreetMap"},
+        {"name": "name", "type": "TEXT", "description": "Tên trạm xăng (có thể null nếu OSM chưa gán tên)"},
+        {"name": "geom", "type": "GEOMETRY(POINT, 4326)", "description": "Vị trí điểm của trạm xăng"}
+      ]
+    },
+    {
+      "name": "hospitals",
+      "description": "Bệnh viện, phòng khám và cơ sở y tế trên Việt Nam.",
+      "geometry_type": "POINT",
+      "source": "VIEW từ osm_point WHERE poi_type='amenity' AND poi_value IN ('hospital','clinic','doctors')",
+      "aliases": ["bệnh viện", "phòng khám", "y tế", "hospital", "clinic"],
+      "columns": [
+        {"name": "osm_id", "type": "BIGINT", "description": "ID OpenStreetMap"},
+        {"name": "name", "type": "TEXT", "description": "Tên cơ sở y tế", "example": "Bệnh viện Bạch Mai"},
+        {"name": "facility_type", "type": "TEXT", "description": "Loại cơ sở: 'hospital' | 'clinic' | 'doctors'"},
+        {"name": "geom", "type": "GEOMETRY(POINT, 4326)", "description": "Vị trí điểm"}
+      ]
+    },
+    {
+      "name": "schools",
+      "description": "Trường học các cấp tại Việt Nam — mầm non, tiểu học, THCS, THPT, đại học, cao đẳng.",
+      "geometry_type": "POINT",
+      "source": "VIEW từ osm_point WHERE poi_type='amenity' AND poi_value IN ('school','university','college','kindergarten')",
+      "aliases": ["trường học", "trường", "đại học", "trường mầm non", "school", "university"],
+      "columns": [
+        {"name": "osm_id", "type": "BIGINT", "description": "ID OpenStreetMap"},
+        {"name": "name", "type": "TEXT", "description": "Tên trường", "example": "Trường Đại học Bách Khoa Hà Nội"},
+        {"name": "school_level", "type": "TEXT", "description": "Cấp học: 'school' (phổ thông) | 'university' | 'college' | 'kindergarten' (mầm non)"},
+        {"name": "geom", "type": "GEOMETRY(POINT, 4326)", "description": "Vị trí điểm"}
+      ]
+    },
+    {
+      "name": "restaurants",
+      "description": "Quán ăn, nhà hàng, cà phê, quán bar, đồ ăn nhanh tại Việt Nam.",
+      "geometry_type": "POINT",
+      "source": "VIEW từ osm_point WHERE poi_type='amenity' AND poi_value IN ('restaurant','cafe','fast_food','bar','food_court')",
+      "aliases": ["quán ăn", "nhà hàng", "cà phê", "restaurant", "cafe", "ăn uống"],
+      "columns": [
+        {"name": "osm_id", "type": "BIGINT", "description": "ID OpenStreetMap"},
+        {"name": "name", "type": "TEXT", "description": "Tên quán/nhà hàng"},
+        {"name": "food_type", "type": "TEXT", "description": "Loại: 'restaurant' (nhà hàng) | 'cafe' (cà phê) | 'fast_food' (đồ ăn nhanh) | 'bar' | 'food_court'"},
+        {"name": "geom", "type": "GEOMETRY(POINT, 4326)", "description": "Vị trí điểm"}
+      ]
+    },
+    {
+      "name": "tourist_attractions",
+      "description": "Các địa điểm du lịch tại Việt Nam — bao gồm điểm tham quan, bảo tàng, đài quan sát, khách sạn, nhà nghỉ.",
+      "geometry_type": "POINT",
+      "source": "VIEW từ osm_point WHERE poi_type='tourism'",
+      "aliases": ["du lịch", "tham quan", "bảo tàng", "khách sạn", "tourism", "attraction"],
+      "columns": [
+        {"name": "osm_id", "type": "BIGINT", "description": "ID OpenStreetMap"},
+        {"name": "name", "type": "TEXT", "description": "Tên địa điểm du lịch", "example": "Hồ Hoàn Kiếm"},
+        {"name": "attraction_type", "type": "TEXT", "description": "Loại: 'attraction' | 'museum' | 'viewpoint' | 'hotel' | 'hostel' | 'guest_house' | 'information'"},
+        {"name": "geom", "type": "GEOMETRY(POINT, 4326)", "description": "Vị trí điểm"}
+      ]
+    },
+    {
+      "name": "main_roads",
+      "description": "Đường giao thông chính tại Việt Nam — cao tốc, quốc lộ, tỉnh lộ. Không bao gồm đường nội bộ và đường nhỏ.",
+      "geometry_type": "LINESTRING",
+      "source": "VIEW từ osm_roads WHERE highway IN ('motorway','trunk','primary','secondary')",
+      "aliases": ["quốc lộ", "cao tốc", "đường chính", "tỉnh lộ", "highway", "motorway"],
+      "columns": [
+        {"name": "osm_id", "type": "BIGINT", "description": "ID OpenStreetMap"},
+        {"name": "name", "type": "TEXT", "description": "Tên đường"},
+        {"name": "road_class", "type": "TEXT", "description": "Cấp đường: 'motorway' (cao tốc) | 'trunk' (quốc lộ) | 'primary' (tỉnh lộ) | 'secondary' (huyện lộ)"},
+        {"name": "ref", "type": "TEXT", "description": "Mã hiệu đường", "example": "QL1, CT01, AH1"},
+        {"name": "geom", "type": "GEOMETRY(LINESTRING, 4326)", "description": "Hình dạng đường"}
+      ]
+    },
+    {
+      "name": "osm_point",
+      "description": "Bảng raw chứa toàn bộ 423,079 POI điểm tại Việt Nam. Sử dụng làm fallback khi LLM không tìm thấy VIEW chuyên biệt phù hợp (ví dụ: ATM, ngân hàng, cửa hàng tiện lợi, ga tàu...). Phân biệt loại bằng cặp (poi_type, poi_value).",
+      "geometry_type": "POINT",
+      "row_count": 423079,
+      "source": "OpenStreetMap (Layer2 Silver)",
+      "aliases": ["địa điểm", "POI", "điểm quan tâm", "fallback"],
+      "columns": [
+        {"name": "osm_id", "type": "BIGINT", "description": "ID OpenStreetMap"},
+        {"name": "name", "type": "TEXT", "description": "Tên địa điểm tiếng Việt"},
+        {"name": "poi_type", "type": "TEXT", "description": "Loại tổng quát của POI", "enum": ["amenity", "shop", "tourism", "place", "public_transport", "railway"]},
+        {"name": "poi_value", "type": "TEXT", "description": "Giá trị cụ thể của POI tùy theo poi_type. Ví dụ phổ biến khi poi_type='amenity': fuel, hospital, school, restaurant, cafe, bank, atm, pharmacy, police, fire_station, marketplace. Khi poi_type='shop': supermarket, convenience, bakery, clothes, mall. Khi poi_type='tourism': hotel, attraction, museum, viewpoint. Khi poi_type='railway': station, halt. Khi poi_type='public_transport': stop_position, platform"},
+        {"name": "highway", "type": "TEXT", "description": "Loại đường nếu là điểm trên đường (ví dụ: bus_stop)"},
+        {"name": "power", "type": "TEXT", "description": "Loại cơ sở hạ tầng điện (tower, pole...)"},
+        {"name": "natural", "type": "TEXT", "description": "Loại địa vật tự nhiên (peak, tree...)"},
+        {"name": "tags", "type": "HSTORE", "description": "Tất cả tags OSM dạng key-value"},
+        {"name": "geom", "type": "GEOMETRY(POINT, 4326)", "description": "Tọa độ điểm"}
+      ]
+    }
+  ],
+  "spatial_functions": {
+    "note": "Cột geom đã là kiểu GEOMETRY của PostGIS (sau khi ALTER TABLE). Có thể dùng trực tiếp các hàm spatial mà không cần convert.",
+    "common_functions": [
+      {"name": "ST_Within(a.geom, b.geom)", "description": "Kiểm tra a có nằm trong b không"},
+      {"name": "ST_Intersects(a.geom, b.geom)", "description": "Kiểm tra a có giao với b không (dùng cho line/polygon)"},
+      {"name": "ST_DWithin(a.geom::geography, b.geom::geography, meters)", "description": "Tìm trong bán kính (đơn vị mét)"},
+      {"name": "ST_Distance(a.geom::geography, b.geom::geography)", "description": "Khoảng cách giữa 2 đối tượng (mét)"},
+      {"name": "ST_Area(geom::geography) / 1000000", "description": "Diện tích km²"},
+      {"name": "ST_Length(geom::geography) / 1000", "description": "Độ dài km"}
+    ]
+  },
+  "common_query_patterns": [
+    {
+      "intent": "Đếm POI loại X trong tỉnh Y",
+      "example_user_query": "Có bao nhiêu bệnh viện ở Hà Nội?",
+      "sql": "SELECT COUNT(*) FROM hospitals h JOIN boundary1 b ON ST_Within(h.geom, b.geom) WHERE b.\"NAME_1\" = 'Hà Nội';"
+    },
+    {
+      "intent": "Tìm POI loại X trong huyện Y",
+      "example_user_query": "Tìm trạm xăng ở quận 1, TP.HCM",
+      "sql": "SELECT g.name, g.geom FROM gas_stations g JOIN boundary2 d ON ST_Within(g.geom, d.geom) WHERE d.\"NAME_2\" = 'Quận 1' AND d.\"NAME_1\" = 'Hồ Chí Minh';"
+    },
+    {
+      "intent": "Hiển thị ranh giới một địa phương",
+      "example_user_query": "Hiển thị ranh giới Đà Nẵng",
+      "sql": "SELECT \"NAME_1\", geom FROM boundary1 WHERE \"NAME_1\" = 'Đà Nẵng';"
+    },
+    {
+      "intent": "Tìm điểm gần một địa điểm khác trong bán kính",
+      "example_user_query": "Trường học gần bệnh viện Bạch Mai trong vòng 1km",
+      "sql": "SELECT s.name FROM schools s, hospitals h WHERE h.name = 'Bệnh viện Bạch Mai' AND ST_DWithin(s.geom::geography, h.geom::geography, 1000);"
+    },
+    {
+      "intent": "Đếm số huyện trong một tỉnh",
+      "example_user_query": "Hà Nội có bao nhiêu quận huyện?",
+      "sql": "SELECT COUNT(*) FROM boundary2 WHERE \"NAME_1\" = 'Hà Nội';"
+    },
+    {
+      "intent": "Tìm quốc lộ qua một tỉnh",
+      "example_user_query": "Các quốc lộ chạy qua Đà Nẵng?",
+      "sql": "SELECT DISTINCT r.name, r.ref FROM main_roads r JOIN boundary1 b ON ST_Intersects(r.geom, b.geom) WHERE b.\"NAME_1\" = 'Đà Nẵng' AND r.road_class IN ('motorway','trunk');"
+    },
+    {
+      "intent": "Truy vấn POI loại đặc biệt không có VIEW chuyên biệt — dùng osm_point fallback",
+      "example_user_query": "Tìm ATM ở phường Bến Nghé",
+      "sql": "SELECT p.name FROM osm_point p JOIN boundary3 w ON ST_Within(p.geom, w.geom) WHERE p.poi_type = 'amenity' AND p.poi_value = 'atm' AND w.\"NAME_3\" = 'Bến Nghé';"
+    }
+  ]
+}

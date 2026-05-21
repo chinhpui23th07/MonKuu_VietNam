@@ -1,0 +1,74 @@
+# =====================================================================
+# .gitignore cho Monkuu Vietnam
+# =====================================================================
+
+# --- Secrets & cấu hình môi trường ---
+.env
+*.env
+!.env.example
+!app/.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Virtualenv ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- IDE / Editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Kiro / AI tooling ---
+.kiro/
+
+# --- SQLite cache runtime ---
+app/cache.db
+app/cache.db-journal
+app/cache.db-wal
+app/cache.db-shm
+
+# --- Toponym tree (build lại từ Postgres bằng build_areadb.py) ---
+app/database/area_tree.pkl
+
+# --- Dataset thô (GPKG / PBF / Parquet — quá lớn cho Git) ---
+DATASET-20260424T130154Z-3-001/
+*.gpkg
+*.pbf
+*.osm
+*.parquet
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Notebook checkpoints ---
+.ipynb_checkpoints/
+
+# --- OS junk ---
+desktop.ini
